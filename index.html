@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Focus Pro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .search-container {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    #searchInput {
+      flex: 1;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+    }
+
+    .search-btn {
+      padding: 15px 30px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .search-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .search-options {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-type {
+      display: flex;
+      gap: 10px;
+    }
+
+    .radio-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .results-limit select {
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .results-section {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-section {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .sidebar-section h3 {
+      margin-bottom: 15px;
+      color: #667eea;
+      font-size: 1.2rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .video-item, .playlist-item {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid #e0e0e0;
+    }
+
+    .video-item:hover, .playlist-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .video-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+
+    .video-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #333;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .video-meta {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .video-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .watch-btn {
+      background: #667eea;
+      color: white;
+    }
+
+    .watch-btn:hover {
+      background: #5a6fd8;
+    }
+
+    .watch-later-btn {
+      background: #ffc107;
+      color: #333;
+    }
+
+    .watch-later-btn:hover {
+      background: #e0a800;
+    }
+
+    .watch-later-btn.added {
+      background: #28a745;
+      color: white;
+    }
+
+    .mark-watched-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    .mark-watched-btn:hover {
+      background: #218838;
+    }
+
+    .video-player {
+      width: 100%;
+      height: 315px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    .video-player::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 2px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Hide YouTube suggestions overlay */
+    .video-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .distraction-free-notice {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .playlist-videos {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .playlist-video {
+      display: flex;
+      align-items: flex-start;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: white;
+      border-radius: 8px;
+      transition: background 0.3s, transform 0.2s;
+      border: 1px solid #f0f0f0;
+    }
+
+    .playlist-video:hover {
+      background: #f8f9fa;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .playlist-video img {
+      width: 80px;
+      height: 45px;
+      border-radius: 4px;
+      margin-right: 10px;
+      object-fit: cover;
+    }
+
+    .playlist-video-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .playlist-video-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .playlist-video-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .playlist-video-duration {
+      font-size: 0.8rem;
+      color: #666;
+    }
+
+    .history-item, .watch-later-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .history-item:last-child, .watch-later-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-link, .watch-later-link {
+      color: #333;
+      font-size: 0.9rem;
+      flex: 1;
+      margin-right: 10px;
+      line-height: 1.4;
+    }
+
+    .remove-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .remove-btn:hover {
+      background: #c82333;
+    }
+
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #f5c6cb;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-style: italic;
+    }
+
+    .clear-btn {
+      background: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 15px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .clear-btn:hover {
+      background: #5a6268;
+    }
+
+    /* Video Modal Styles */
+    .video-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      backdrop-filter: blur(5px);
+    }
+
+    .video-modal-content {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      max-width: 90vw;
+      max-height: 90vh;
+      width: 900px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 15px;
+    }
+
+    .video-modal-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #333;
+      flex: 1;
+      margin-right: 20px;
+    }
+
+    .video-modal-close {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+
+    .video-modal-close:hover {
+      background: #c82333;
+    }
+
+    .video-modal-player {
+      width: 100%;
+      height: 450px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .video-modal-player iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .video-modal-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .watch-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #28a745;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 10001;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .video-modal-content {
+        width: 95vw;
+        padding: 15px;
+      }
+      
+      .video-modal-player {
+        height: 250px;
+      }
+      
+      .video-modal-title {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 YouTube Focus Pro</h1>
+      <p>Distraction-free YouTube experience with advanced features</p>
+    </div>
+
+    <div class="search-container">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search videos, channels, or playlists..." 
+               onkeypress="handleKeyPress(event)">
+        <button class="search-btn" onclick="searchContent()" id="searchBtn">
+          🔍 Search
+        </button>
+      </div>
+      
+      <div class="search-options">
+        <div class="search-type">
+          <div class="radio-group">
+            <input type="radio" id="videoType" name="searchType" value="video" checked>
+            <label for="videoType">Videos</label>
+          </div>
+          <div class="radio-group">
+            <input type="radio" id="playlistType" name="searchType" value="playlist">
+            <label for="playlistType">Playlists</label>
+          </div>
+          <div class="radio-group">
+            <input type="radio" id="channelType" name="searchType" value="channel">
+            <label for="channelType">Channels</label>
+          </div>
+        </div>
+        
+        <div class="results-limit">
+          <label for="maxResults">Results: </label>
+          <select id="maxResults">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15" selected>15</option>
+            <option value="25">25</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="results-section">
+        <div id="error"></div>
+        <div id="loading" class="loading" style="display: none;">
+          <div class="spinner"></div>
+          <p>Searching YouTube...</p>
+        </div>
+        <div id="results"></div>
+      </div>
+
+      <div class="sidebar">
+        <div class="sidebar-section">
+          <h3>📺 Watch Later</h3>
+          <div class="stats">
+            <span>Total: <span id="watchLaterCount">0</span></span>
+            <button class="clear-btn" onclick="clearWatchLater()">Clear All</button>
+          </div>
+          <div id="watchLaterList"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3>📜 Watched History</h3>
+          <div class="stats">
+            <span>Total: <span id="historyCount">0</span></span>
+            <button class="clear-btn" onclick="clearHistory()">Clear All</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Note: Replace with your actual YouTube API key
+    const apiKey = "AIzaSyDs3LBKhcVor0EjWIA4AEEj8IlHyPKsCkY";
+    const API_BASE = "https://www.googleapis.com/youtube/v3";
+    
+    let watchLaterVideos = JSON.parse(localStorage.getItem("watchLaterVideos") || "[]");
+    let watchedHistory = JSON.parse(localStorage.getItem("watchedHistory") || "[]");
+    let currentResults = [];
+
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', function() {
+      displayWatchLater();
+      displayHistory();
+      updateStats();
+      
+      // Focus on search input
+      document.getElementById('searchInput').focus();
+    });
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') {
+        searchContent();
+      }
+    }
+
+    function showError(message) {
+      const errorDiv = document.getElementById('error');
+      errorDiv.innerHTML = `<div class="error-message">⚠️ ${message}</div>`;
+      setTimeout(() => {
+        errorDiv.innerHTML = '';
+      }, 5000);
+    }
+
+    function showLoading(show) {
+      document.getElementById('loading').style.display = show ? 'block' : 'none';
+      document.getElementById('searchBtn').disabled = show;
+    }
+
+    async function searchContent() {
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query) {
+        showError('Please enter a search term');
+        return;
+      }
+
+      if (!apiKey || apiKey === "YOUR_YOUTUBE_API_KEY") {
+        showError('Please set your YouTube API key in the code');
+        return;
+      }
+
+      const searchType = document.querySelector('input[name="searchType"]:checked').value;
+      const maxResults = document.getElementById('maxResults').value;
+
+      showLoading(true);
+      document.getElementById('results').innerHTML = '';
+      document.getElementById('error').innerHTML = '';
+
+      try {
+        let url = `${API_BASE}/search?part=snippet&q=${encodeURIComponent(query)}&type=${searchType}&maxResults=${maxResults}&key=${apiKey}&order=relevance`;
+        
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error.message);
+        }
+
+        currentResults = data.items || [];
+        
+        if (currentResults.length === 0) {
+          document.getElementById('results').innerHTML = '<div class="empty-state">No results found. Try different keywords.</div>';
+          return;
+        }
+
+        if (searchType === 'playlist') {
+          displayPlaylists(currentResults);
+        } else if (searchType === 'video') {
+          displayVideos(currentResults);
+        } else {
+          displayChannels(currentResults);
+        }
+
+      } catch (error) {
+        console.error('Search error:', error);
+        showError(`Search failed: ${error.message}`);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function displayVideos(videos) {
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+
+      videos.forEach((item, index) => {
+        const videoId = item.id.videoId;
+        const title = item.snippet.title;
+        const channelTitle = item.snippet.channelTitle;
+        const publishedAt = new Date(item.snippet.publishedAt).toLocaleDateString();
+        const thumbnail = item.snippet.thumbnails.medium.url;
+        
+        const isInWatchLater = watchLaterVideos.some(v => v.id === videoId);
+        
+        const videoElement = document.createElement('div');
+        videoElement.className = 'video-item';
+        videoElement.innerHTML = `
+          <div class="video-header">
+            <div>
+              <div class="video-title">${escapeHtml(title)}</div>
+              <div class="video-meta">
+                By ${escapeHtml(channelTitle)} • ${publishedAt}
+              </div>
+            </div>
+          </div>
+          <div class="distraction-free-notice">
+            🎯 Distraction-Free Mode: No recommendations, no autoplay, pure focus
+          </div>
+          <div class="video-container">
+            <iframe class="video-player" 
+                    src="https://www.youtube.com/embed/${videoId}?rel=0&showinfo=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&disablekb=0&controls=1&autohide=1&autoplay=0" 
+                    frameborder="0" 
+                    allow="clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-actions">
+            <button class="action-btn watch-btn" onclick="watchVideo('${videoId}', '${escapeHtml(title)}')">
+              ▶️ Watch on YouTube
+            </button>
+            <button class="action-btn watch-later-btn ${isInWatchLater ? 'added' : ''}" 
+                    onclick="toggleWatchLater('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}')">
+              ${isInWatchLater ? '✅ Added' : '⏰ Watch Later'}
+            </button>
+            <button class="action-btn mark-watched-btn" onclick="markAsWatched('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}')">
+              ✅ Mark Watched
+            </button>
+          </div>
+        `;
+        
+        resultsDiv.appendChild(videoElement);
+      });
+    }
+
+    async function displayPlaylists(playlists) {
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+
+      for (const item of playlists) {
+        const playlistId = item.id.playlistId;
+        const title = item.snippet.title;
+        const channelTitle = item.snippet.channelTitle;
+        const publishedAt = new Date(item.snippet.publishedAt).toLocaleDateString();
+        const thumbnail = item.snippet.thumbnails.medium.url;
+        
+        const playlistElement = document.createElement('div');
+        playlistElement.className = 'playlist-item';
+        playlistElement.innerHTML = `
+          <div class="video-header">
+            <div>
+              <div class="video-title">📋 ${escapeHtml(title)}</div>
+              <div class="video-meta">
+                By ${escapeHtml(channelTitle)} • ${publishedAt}
+              </div>
+            </div>
+          </div>
+          <div class="video-actions">
+            <button class="action-btn watch-btn" onclick="openPlaylist('${playlistId}')">
+              ▶️ Open Playlist
+            </button>
+            <button class="action-btn watch-btn" onclick="openPlaylistFocused('${playlistId}')">
+              🎯 Focused Mode
+            </button>
+            <button class="action-btn watch-later-btn" onclick="toggleWatchLater('${playlistId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}', 'playlist')">
+              ⏰ Save Playlist
+            </button>
+          </div>
+          <div class="playlist-videos" id="playlist-${playlistId}">
+            <div class="loading">Loading playlist videos...</div>
+          </div>
+        `;
+        
+        resultsDiv.appendChild(playlistElement);
+        
+        // Load playlist videos
+        loadPlaylistVideos(playlistId);
+      }
+    }
+
+    async function loadPlaylistVideos(playlistId) {
+      try {
+        const response = await fetch(`${API_BASE}/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=10&key=${apiKey}`);
+        const data = await response.json();
+        
+        const playlistContainer = document.getElementById(`playlist-${playlistId}`);
+        if (!data.items || data.items.length === 0) {
+          playlistContainer.innerHTML = '<div class="empty-state">No videos found in this playlist.</div>';
+          return;
+        }
+        
+        playlistContainer.innerHTML = '';
+        data.items.forEach(item => {
+          const videoId = item.snippet.resourceId.videoId;
+          const title = item.snippet.title;
+          const thumbnail = item.snippet.thumbnails.medium ? item.snippet.thumbnails.medium.url : item.snippet.thumbnails.default.url;
+          const channelTitle = item.snippet.channelTitle || item.snippet.videoOwnerChannelTitle || '';
+          
+          const isInWatchLater = watchLaterVideos.some(v => v.id === videoId);
+          
+          const videoElement = document.createElement('div');
+          videoElement.className = 'playlist-video';
+          videoElement.innerHTML = `
+            <img src="${thumbnail}" alt="${escapeHtml(title)}" onclick="playPlaylistVideoInApp('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}')" style="cursor: pointer;">
+            <div class="playlist-video-info">
+              <div class="playlist-video-title" onclick="playPlaylistVideoInApp('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}')" style="cursor: pointer;">${escapeHtml(title)}</div>
+              <div class="playlist-video-actions">
+                <button class="action-btn watch-btn" onclick="playPlaylistVideoInApp('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}')" style="padding: 4px 8px; font-size: 0.8rem;">
+                  ▶️ Play Here
+                </button>
+                <button class="action-btn watch-later-btn ${isInWatchLater ? 'added' : ''}" onclick="toggleWatchLater('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}')" style="padding: 4px 8px; font-size: 0.8rem;">
+                  ${isInWatchLater ? '✅ Added' : '⏰ Later'}
+                </button>
+                <button class="action-btn" onclick="watchVideo('${videoId}', '${escapeHtml(title)}')" style="padding: 4px 8px; font-size: 0.8rem; background: #6c757d; color: white;">
+                  🔗 YouTube
+                </button>
+              </div>
+            </div>
+          `;
+          
+          playlistContainer.appendChild(videoElement);
+        });
+        
+      } catch (error) {
+        console.error('Error loading playlist videos:', error);
+        document.getElementById(`playlist-${playlistId}`).innerHTML = '<div class="error-message">Failed to load playlist videos</div>';
+      }
+    }
+
+    function displayChannels(channels) {
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+
+      channels.forEach(item => {
+        const channelId = item.id.channelId;
+        const title = item.snippet.title;
+        const description = item.snippet.description;
+        const publishedAt = new Date(item.snippet.publishedAt).toLocaleDateString();
+        const thumbnail = item.snippet.thumbnails.medium.url;
+        
+        const channelElement = document.createElement('div');
+        channelElement.className = 'video-item';
+        channelElement.innerHTML = `
+          <div class="video-header">
+            <div>
+              <div class="video-title">📺 ${escapeHtml(title)}</div>
+              <div class="video-meta">Channel • Created ${publishedAt}</div>
+              <div class="video-meta">${escapeHtml(description.substring(0, 150))}${description.length > 150 ? '...' : ''}</div>
+            </div>
+          </div>
+          <div class="video-actions">
+            <button class="action-btn watch-btn" onclick="openChannel('${channelId}')">
+              🔗 Visit Channel
+            </button>
+          </div>
+        `;
+        
+        resultsDiv.appendChild(channelElement);
+      });
+    }
+
+    function watchVideo(videoId, title) {
+      // Open in distraction-free YouTube mode
+      const url = `https://www.youtube.com/watch?v=${videoId}&t=0s`;
+      
+      // Create a popup window with specific dimensions to minimize distractions
+      const width = 1000;
+      const height = 700;
+      const left = (screen.width - width) / 2;
+      const top = (screen.height - height) / 2;
+      
+      const popup = window.open(
+        url, 
+        'youtubePlayer',
+        `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,location=no,status=no,scrollbars=yes,resizable=yes`
+      );
+      
+      // Try to inject CSS to hide recommendations (may be blocked by CORS)
+      if (popup) {
+        popup.addEventListener('load', function() {
+          try {
+            const style = popup.document.createElement('style');
+            style.textContent = `
+              #related, #secondary, .ytd-watch-next-secondary-results-renderer,
+              .ytp-ce-element, .ytp-cards-teaser, .ytp-endscreen-element,
+              .ytd-compact-video-renderer, .ytd-shelf-renderer,
+              #comments, #meta-contents .ytd-watch-metadata,
+              .ytd-merch-shelf-renderer, .ytd-video-secondary-info-renderer,
+              .ytd-structured-description-content-renderer {
+                display: none !important;
+              }
+              
+              #primary {
+                width: 100% !important;
+                max-width: none !important;
+              }
+              
+              .ytp-pause-overlay {
+                display: none !important;
+              }
+            `;
+            popup.document.head.appendChild(style);
+          } catch (e) {
+            console.log('Could not inject distraction-free styles due to browser security');
+          }
+        });
+      }
+      
+      markAsWatched(videoId, title, '', '');
+    }
+
+    function playPlaylistVideoInApp(videoId, title, thumbnail, channelTitle) {
+      // Create a modal overlay for the video player
+      const modal = document.createElement('div');
+      modal.className = 'video-modal';
+      modal.innerHTML = `
+        <div class="video-modal-content">
+          <div class="video-modal-header">
+            <div class="video-modal-title">
+              🎯 ${escapeHtml(title)}
+            </div>
+            <button class="video-modal-close" onclick="closeVideoModal()">&times;</button>
+          </div>
+          <div class="distraction-free-notice">
+            🎯 Playing in Distraction-Free Mode - No recommendations, pure focus
+          </div>
+          <div class="video-modal-player">
+            <iframe src="https://www.youtube.com/embed/${videoId}?rel=0&showinfo=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&fs=1&disablekb=0&controls=1&autohide=1&autoplay=1" 
+                    frameborder="0" 
+                    allow="clipboard-write; encrypted-media; gyroscope; picture-in-picture; autoplay" 
+                    allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-modal-actions">
+            <button class="action-btn mark-watched-btn" onclick="markAsWatched('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}'); closeVideoModal();">
+              ✅ Mark as Watched
+            </button>
+            <button class="action-btn watch-later-btn" onclick="toggleWatchLater('${videoId}', '${escapeHtml(title)}', '${thumbnail}', '${escapeHtml(channelTitle)}')">
+              ⏰ Watch Later
+            </button>
+            <button class="action-btn" onclick="watchVideo('${videoId}', '${escapeHtml(title)}')" style="background: #6c757d; color: white;">
+              🔗 Open in YouTube
+            </button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      
+      // Auto-mark as watched after 30 seconds of playback
+      setTimeout(() => {
+        if (document.body.contains(modal)) {
+          markAsWatched(videoId, title, thumbnail, channelTitle);
+          
+          // Show notification
+          const notification = document.createElement('div');
+          notification.className = 'watch-notification';
+          notification.textContent = '✅ Automatically added to watch history';
+          modal.querySelector('.video-modal-content').appendChild(notification);
+          
+          setTimeout(() => {
+            if (notification.parentNode) {
+              notification.remove();
+            }
+          }, 3000);
+        }
+      }, 30000);
+    }
+
+    function closeVideoModal() {
+      const modal = document.querySelector('.video-modal');
+      if (modal) {
+        modal.remove();
+      }
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', function(event) {
+      if (event.target.classList.contains('video-modal')) {
+        closeVideoModal();
+      }
+    });
+
+    function openChannel(channelId) {
+      const url = `https://www.youtube.com/channel/${channelId}`;
+      window.open(url, '_blank');
+    }
+
+    function toggleWatchLater(id, title, thumbnail = '', channel = '', type = 'video') {
+      const existingIndex = watchLaterVideos.findIndex(v => v.id === id);
+      
+      if (existingIndex > -1) {
+        watchLaterVideos.splice(existingIndex, 1);
+      } else {
+        watchLaterVideos.unshift({
+          id,
+          title,
+          thumbnail,
+          channel,
+          type,
+          addedAt: new Date().toISOString()
+        });
+      }
+      
+      // Keep only last 50 items
+      watchLaterVideos = watchLaterVideos.slice(0, 50);
+      localStorage.setItem("watchLaterVideos", JSON.stringify(watchLaterVideos));
+      
+      displayWatchLater();
+      updateStats();
+      
+      // Update button text
+      updateWatchLaterButtons();
+    }
+
+    function markAsWatched(videoId, title, thumbnail = '', channel = '') {
+      // Remove from watch later if it exists
+      watchLaterVideos = watchLaterVideos.filter(v => v.id !== videoId);
+      localStorage.setItem("watchLaterVideos", JSON.stringify(watchLaterVideos));
+      
+      // Add to history (avoid duplicates)
+      const existingIndex = watchedHistory.findIndex(v => v.id === videoId);
+      if (existingIndex > -1) {
+        watchedHistory.splice(existingIndex, 1);
+      }
+      
+      watchedHistory.unshift({
+        id: videoId,
+        title,
+        thumbnail,
+        channel,
+        watchedAt: new Date().toISOString()
+      });
+      
+      // Keep only last 100 items
+      watchedHistory = watchedHistory.slice(0, 100);
+      localStorage.setItem("watchedHistory", JSON.stringify(watchedHistory));
+      
+      displayHistory();
+      displayWatchLater();
+      updateStats();
+      updateWatchLaterButtons();
+    }
+
+    function displayWatchLater() {
+  const listDiv = document.getElementById('watchLaterList');
+
+  if (watchLaterVideos.length === 0) {
+    listDiv.innerHTML = '<div class="empty-state">No videos saved for later</div>';
+    return;
+  }
+
+  listDiv.innerHTML = '';
+  watchLaterVideos.forEach(video => {
+    const item = document.createElement('div');
+    item.className = 'watch-later-item';
+
+    // ✅ Only define `url` once
+    const url = video.type === 'playlist'
+      ? `https://www.youtube.com/playlist?list=${video.id}`
+      : `https://www.youtube.com/watch?v=${video.id}`;
+
+    // ✅ Escape the title once
+    const safeTitle = escapeHtml(video.title);
+
+    item.innerHTML = `
+      <div class="watch-later-link">
+        ${video.type === 'playlist' ? '📋' : '🎥'} ${safeTitle}
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <button class="action-btn watch-btn" onclick="${video.type === 'playlist'
+            ? `openPlaylistFocused('${video.id}')`
+            : `watchVideo('${video.id}', '${safeTitle}')`
+          }" style="padding: 4px 12px; font-size: 0.8rem;">
+            ▶️ ${video.type === 'playlist' ? 'Open' : 'Play'}
+          </button>
+          <a href="${url}" target="_blank" class="action-btn" style="padding: 4px 12px; font-size: 0.8rem; text-decoration: none; background: #6c757d; color: white; border-radius: 20px;">
+            🔗 YouTube
+          </a>
+        </div>
+      </div>
+      <button class="remove-btn" onclick="removeFromWatchLater('${video.id}')">×</button>
+    `;
+
+    listDiv.appendChild(item);
+  });
+}
+
+    function displayHistory() {
+      const listDiv = document.getElementById('historyList');
+      
+      if (watchedHistory.length === 0) {
+        listDiv.innerHTML = '<div class="empty-state">No videos watched yet</div>';
+        return;
+      }
+      
+      listDiv.innerHTML = '';
+      watchedHistory.forEach(video => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        
+        const watchedDate = new Date(video.watchedAt).toLocaleDateString();
+        const thumbnail = video.thumbnail || `https://img.youtube.com/vi/${video.id}/mqdefault.jpg`;
+        
+        item.innerHTML = `
+          <div class="history-link">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+              <img src="${thumbnail}" alt="${escapeHtml(video.title)}" style="width: 60px; height: 34px; border-radius: 4px; object-fit: cover;">
+              <div>
+                <div style="font-weight: 500;">🎥 ${escapeHtml(video.title)}</div>
+                <small style="color: #666;">Watched on ${watchedDate}</small>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <button class="action-btn watch-btn" onclick="playPlaylistVideoInApp('${video.id}', '${escapeHtml(video.title)}', '${thumbnail}', '${escapeHtml(video.channel || '')}')" style="padding: 4px 12px; font-size: 0.8rem;">
+                ▶️ Play Again
+              </button>
+              <a href="https://www.youtube.com/watch?v=${video.id}" target="_blank" class="action-btn" style="padding: 4px 12px; font-size: 0.8rem; text-decoration: none; background: #6c757d; color: white; border-radius: 20px;">
+                🔗 YouTube
+              </a>
+            </div>
+          </div>
+          <button class="remove-btn" onclick="removeFromHistory('${video.id}')">×</button>
+        `;
+        
+        listDiv.appendChild(item);
+      });
+    }
+
+    function removeFromWatchLater(videoId) {
+      watchLaterVideos = watchLaterVideos.filter(v => v.id !== videoId);
+      localStorage.setItem("watchLaterVideos", JSON.stringify(watchLaterVideos));
+      displayWatchLater();
+      updateStats();
+      updateWatchLaterButtons();
+    }
+
+    function removeFromHistory(videoId) {
+      watchedHistory = watchedHistory.filter(v => v.id !== videoId);
+      localStorage.setItem("watchedHistory", JSON.stringify(watchedHistory));
+      displayHistory();
+      updateStats();
+    }
+
+    function clearWatchLater() {
+      if (confirm('Are you sure you want to clear all watch later videos?')) {
+        watchLaterVideos = [];
+        localStorage.setItem("watchLaterVideos", JSON.stringify(watchLaterVideos));
+        displayWatchLater();
+        updateStats();
+        updateWatchLaterButtons();
+      }
+    }
+
+    function clearHistory() {
+      if (confirm('Are you sure you want to clear all watch history?')) {
+        watchedHistory = [];
+        localStorage.setItem("watchedHistory", JSON.stringify(watchedHistory));
+        displayHistory();
+        updateStats();
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('watchLaterCount').textContent = watchLaterVideos.length;
+      document.getElementById('historyCount').textContent = watchedHistory.length;
+    }
+
+    function updateWatchLaterButtons() {
+      // Update all watch later buttons in current results
+      const buttons = document.querySelectorAll('.watch-later-btn');
+      buttons.forEach(button => {
+        const onclick = button.getAttribute('onclick');
+        if (onclick) {
+          const match = onclick.match(/'([^']+)'/);
+          if (match) {
+            const videoId = match[1];
+            const isInWatchLater = watchLaterVideos.some(v => v.id === videoId);
+            button.textContent = isInWatchLater ? '✅ Added' : '⏰ Watch Later';
+            button.classList.toggle('added', isInWatchLater);
+          }
+        }
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
